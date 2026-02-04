@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SkillPath AI — Personalized Growth & Career Navigator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(180deg, #020617, #000);
+  color: #e6f3f0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #9fb3bd;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.card {
+  background: #061422;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+  color: #06b6d4;
+  font-size: 13px;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: none;
+  background: #021722;
+  color: white;
+}
+
+textarea {
+  min-height: 70px;
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.skill {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.05);
+  cursor: pointer;
+  text-align: center;
+  background: #00121a;
+  font-size: 13px;
+}
+
+.skill.active {
+  background: linear-gradient(90deg, #22c55e, #06b6d4);
+  color: #002320;
+  font-weight: bold;
+}
+
+button {
+  margin-top: 12px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #22c55e, #06b6d4);
+  color: #002320;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.result {
+  display: none;
+}
+
+.big {
+  font-size: 46px;
+  color: #22c55e;
+  text-align: center;
+  margin: 10px 0;
+}
+
+.progress {
+  background: #001822;
+  border-radius: 999px;
+  overflow: hidden;
+  height: 18px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22c55e, #06b6d4);
+  text-align: center;
+  font-size: 12px;
+  color: #002320;
+  font-weight: bold;
+}
+
+.section {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #00131a;
+  border-left: 4px solid #06b6d4;
+}
+
+.employers {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.employer {
+  background: #00121a;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.05);
+  min-width: 160px;
+}
+
+.small {
+  font-size: 13px;
+  color: #9fb3bd;
+}
+
+@media(max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>SkillPath AI</h1>
+      <div class="subtitle">Personalized Growth & Career Navigator for an AI-Ready Workforce</div>
+    </div>
+    <div class="small">Hackathon Demo</div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT -->
+    <div class="card">
+      <label>Name</label>
+      <input id="name" placeholder="Enter your name">
+
+      <label>Domain</label>
+      <select id="domain">
+        <option value="health">Digital Healthcare</option>
+        <option value="cities">Smart Cities</option>
+        <option value="finance">FinTech</option>
+        <option value="robotics">Robotics</option>
+        <option value="security">Cybersecurity</option>
+        <option value="ai">AI Research & Engineering</option>
+        <option value="product">Product & UX</option>
+      </select>
+
+      <label>Skills (Select 3–7)</label>
+      <div class="skills" id="skills"></div>
+
+      <button onclick="generatePlan()">Generate Growth Path</button>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="card">
+      <h3>Student Growth Report</h3>
+      <div id="hint" class="small">Select a domain and skills, then generate your growth path.</div>
+
+      <div id="result" class="result">
+        <div id="studentName" class="small"></div>
+        <div id="grade" class="big">B</div>
+
+        <div class="small">Readiness Score</div>
+        <div class="progress">
+          <div id="bar" class="progress-bar">0%</div>
+        </div>
+
+        <div id="careerBlock" class="section"></div>
+        <div id="studyBlock" class="section"></div>
+
+        <div class="section">
+          <strong>Employer Matches (Best Fit)</strong>
+          <div id="employers" class="employers"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SKILLS = [
+  "Python","C++","Java","Machine Learning","Deep Learning","TensorFlow","PyTorch",
+  "NLP","Computer Vision","SQL","Data Engineering","Statistics",
+  "AWS","Azure","Google Cloud","Docker","Kubernetes","MLOps",
+  "Cybersecurity","Cloud Security","Ethical Hacking","Privacy Engineering",
+  "React","Node.js","System Design","DevOps",
+  "UX Research","UI Design","Product Management","Agile/Scrum",
+  "AI Ethics","Explainable AI","Model Governance","Research Methods"
+];
+
+const CAREERS = {
+  health: ["Healthcare AI Engineer","Clinical Data Scientist","Health Informatics Specialist","Medical AI Product Manager"],
+  cities: ["Smart City Data Engineer","Urban AI Architect","IoT Systems Engineer","Sustainability Analyst"],
+  finance: ["FinTech ML Engineer","Risk & Compliance Analyst","Quantitative Developer","AI Fraud Specialist"],
+  robotics: ["Robotics Software Engineer","Perception Engineer","Automation Architect","Embedded AI Developer"],
+  security: ["Cyber Defense Engineer","Cloud Security Architect","AI Threat Analyst","Digital Forensics Specialist"],
+  ai: ["AI Research Engineer","ML Platform Engineer","Applied Scientist","MLOps Architect"],
+  product: ["AI Product Manager","UX Strategist","Human-Centered AI Designer","Product Analyst"]
+};
+
+const STUDY_NEXT = {
+  health: ["MLOps for Healthcare AI","Medical Data Standards (HL7/FHIR)","AI Ethics in Medicine","Cloud Deployment for Health Systems"],
+  cities: ["IoT & Edge Computing","Geospatial Analytics","Urban Data Pipelines","Cloud MLOps"],
+  finance: ["Explainable AI","Financial Regulations & Compliance","Streaming Data Systems","Model Risk Management"],
+  robotics: ["ROS 2","Embedded Systems","Edge AI Optimization","Simulation Environments"],
+  security: ["Zero Trust Architecture","Cloud Hardening","Incident Response","AI for Threat Detection"],
+  ai: ["Distributed Training","Advanced Optimization","Responsible AI","Large-Scale Model Serving"],
+  product: ["User Research Methods","AI UX Patterns","Data-Driven Product Strategy","Ethics in Product Design"]
+};
+
+const EMPLOYER_MATCH = {
+  health: [
+    {role:"Healthcare AI Engineer", city:"Bangalore", salary:"₹8–18 LPA"},
+    {role:"Clinical Data Scientist", city:"Toronto", salary:"$70k–110k"},
+    {role:"Medical AI PM", city:"Boston", salary:"$80k–130k"}
+  ],
+  cities: [
+    {role:"Urban AI Architect", city:"Singapore", salary:"$60k–95k"},
+    {role:"IoT Systems Engineer", city:"Amsterdam", salary:"€55k–85k"},
+    {role:"Sustainability Analyst", city:"Copenhagen", salary:"€50k–80k"}
+  ],
+  finance: [
+    {role:"FinTech ML Engineer", city:"New York", salary:"$90k–140k"},
+    {role:"Quant Developer", city:"London", salary:"£55k–95k"},
+    {role:"Risk Analyst", city:"Singapore", salary:"$70k–110k"}
+  ],
+  robotics: [
+    {role:"Robotics Engineer", city:"Tokyo", salary:"¥6–12M"},
+    {role:"Automation Architect", city:"Munich", salary:"€60k–100k"},
+    {role:"Embedded AI Dev", city:"Seoul", salary:"₩45M–80M"}
+  ],
+  security: [
+    {role:"Cyber Defense Engineer", city:"Tel Aviv", salary:"$80k–130k"},
+    {role:"Cloud Security Architect", city:"Austin", salary:"$85k–140k"},
+    {role:"AI Threat Analyst", city:"Berlin", salary:"€60k–95k"}
+  ],
+  ai: [
+    {role:"ML Platform Engineer", city:"San Francisco", salary:"$100k–160k"},
+    {role:"Applied Scientist", city:"Zurich", salary:"CHF 90k–140k"},
+    {role:"MLOps Architect", city:"Bangalore", salary:"₹12–25 LPA"}
+  ],
+  product: [
+    {role:"AI Product Manager", city:"Seattle", salary:"$90k–140k"},
+    {role:"UX Strategist", city:"Stockholm", salary:"€55k–90k"},
+    {role:"Product Analyst", city:"Singapore", salary:"$60k–100k"}
+  ]
+};
+
+const skillsDiv = document.getElementById("skills");
+
+SKILLS.forEach(skill => {
+  const div = document.createElement("div");
+  div.className = "skill";
+  div.innerText = skill;
+  div.onclick = () => div.classList.toggle("active");
+  skillsDiv.appendChild(div);
+});
+
+function generatePlan() {
+  const name = document.getElementById("name").value || "Student";
+  const domain = document.getElementById("domain").value;
+  const selected = Array.from(document.querySelectorAll(".skill.active"))
+                        .map(el => el.innerText);
+
+  if (selected.length < 3) {
+    alert("Please select at least 3 skills.");
+    return;
+  }
+
+  let score = Math.min(100, selected.length * 12);
+  let grade = "C";
+  if (score >= 85) grade = "A+";
+  else if (score >= 70) grade = "A";
+  else if (score >= 50) grade = "B";
+
+  document.getElementById("hint").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("studentName").innerText =
+    name + " — " + domain.toUpperCase();
+
+  document.getElementById("grade").innerText = grade;
+
+  const bar = document.getElementById("bar");
+  bar.style.width = score + "%";
+  bar.innerText = score + "%";
+
+  // Career block
+  const careers = CAREERS[domain];
+  document.getElementById("careerBlock").innerHTML =
+    "<strong>Best-Fit Career Paths</strong><br>" +
+    careers.map(c => "• " + c).join("<br>");
+
+  // Study next block
+  const study = STUDY_NEXT[domain];
+  document.getElementById("studyBlock").innerHTML =
+    "<strong>What to Study Next</strong><br>" +
+    study.map(s => "• " + s).join("<br>");
+
+  // Employer match
+  const emps = EMPLOYER_MATCH[domain];
+  const empDiv = document.getElementById("employers");
+  empDiv.innerHTML = "";
+  emps.forEach(e => {
+    const div = document.createElement("div");
+    div.className = "employer";
+    div.innerHTML =
+      "<strong>" + e.role + "</strong><div class='small'>" +
+      e.city + " • " + e.salary + "</div>";
+    empDiv.appendChild(div);
+  });
+}
+</script>
+
+</body>
+</html>
